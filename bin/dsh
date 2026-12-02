@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# ============================================================
+# 便携 DSH 入口：优先使用包内自带 Node.js + 已打补丁的 DSH 运行时
+# 无需系统预先安装 Node.js / pnpm / @deepseek-ai/dsh
+# ============================================================
+set -euo pipefail
+
+SELF_PATH="${BASH_SOURCE[0]}"
+if command -v readlink >/dev/null 2>&1; then
+  SELF_PATH="$(readlink -f "$SELF_PATH" 2>/dev/null || echo "$SELF_PATH")"
+fi
+BIN_DIR="$(cd "$(dirname "$SELF_PATH")" && pwd)"
+ROOT_DIR="${DSH_PORTABLE_ROOT:-$(cd "${BIN_DIR}/.." && pwd)}"
+
+export DSH_PORTABLE_ROOT="$ROOT_DIR"
+export DSH_TELEMETRY_MODE="${DSH_TELEMETRY_MODE:-OFF}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=1024 --dns-result-order=ipv4first}"
+
+if [[ -z "${DSH_HOME:-}" && -d "${ROOT_DIR}/dsh-home" ]]; then
+  export DSH_HOME="${ROOT_DIR}/dsh-home"
+fi
+
+BUNDLED_NODE="${ROOT_DIR}/runtime/node/bin/node"
+BUNDLED_DSH="${ROOT_DIR}/runtime/dsh/lib/bin.js"
+
+if [[ -x "$BUNDLED_NODE" && -f "$BUNDLED_DSH" ]]; then
+  export PATH="${ROOT_DIR}/runtime/node/bin:${PATH}"
+  exec "$BUNDLED_NODE" "$BUNDLED_DSH" "$@"
+fi
+
+if command -v dsh >/dev/null 2>&1; then
+  exec dsh "$@"
+fi
+
+echo "[错误] 未找到内置运行时 (${BUNDLED_NODE} / ${BUNDLED_DSH})，且系统 PATH 中也没有 dsh。" >&2
+echo "       请下载 Release 完整离线便携包，或先安装 @deepseek-ai/dsh。" >&2
+exit 1

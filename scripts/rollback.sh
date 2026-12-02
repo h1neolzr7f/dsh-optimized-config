@@ -4,8 +4,14 @@
 # ============================================================
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
 PROFILE="web"
 DSH_HOME_DIR="${DSH_HOME:-$HOME/.dsh}"
+if [[ -d "${ROOT_DIR}/dsh-home" && -z "${DSH_HOME:-}" ]]; then
+  DSH_HOME_DIR="${ROOT_DIR}/dsh-home"
+fi
 BACKUP_PATH=""
 
 while [[ $# -gt 0 ]]; do
@@ -35,8 +41,15 @@ fi
 echo "正在从备份恢复: ${BACKUP_PATH}"
 cp -a "${BACKUP_PATH}/." "${DSH_HOME_DIR}/"
 
-if command -v dsh >/dev/null 2>&1; then
-  if DSH_HOME="${DSH_HOME_DIR}" dsh --profile "${PROFILE}" --dump-config >/dev/null; then
+DSH_CMD=""
+if [[ -x "${ROOT_DIR}/bin/dsh" && -x "${ROOT_DIR}/runtime/node/bin/node" ]]; then
+  DSH_CMD="${ROOT_DIR}/bin/dsh"
+elif command -v dsh >/dev/null 2>&1; then
+  DSH_CMD="$(command -v dsh)"
+fi
+
+if [[ -n "$DSH_CMD" ]]; then
+  if DSH_HOME="${DSH_HOME_DIR}" "$DSH_CMD" --profile "${PROFILE}" --dump-config >/dev/null; then
     echo "配置校验通过，回滚完成！"
   else
     echo "警告：配置已还原，但 dsh --dump-config 校验未通过，请手动检查。" >&2

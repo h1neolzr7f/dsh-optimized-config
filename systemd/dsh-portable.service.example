@@ -1,0 +1,24 @@
+# 全栈便携包专用 Linux systemd 用户服务模板（零系统 Node/dsh 依赖）
+# 1. 将下方 /path/to/dsh-optimized-portable 替换为你的实际解压目录
+# 2. 复制到 ~/.config/systemd/user/dsh-portable.service
+# 3. 启用：systemctl --user daemon-reload && systemctl --user enable --now dsh-portable.service
+[Unit]
+Description=DeepSeek Harness Portable Host (Self-Contained)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/dsh-optimized-portable
+Environment=DSH_TELEMETRY_MODE=OFF
+Environment=NODE_OPTIONS=--max-old-space-size=1024 --dns-result-order=ipv4first
+MemoryHigh=1536M
+MemoryMax=2560M
+OOMScoreAdjust=100
+ExecStart=/path/to/dsh-optimized-portable/start.sh --no-open --host 127.0.0.1 --port 3080
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

@@ -20,8 +20,10 @@ node_modules/
 .plugin-manager/
 pnpm-lock.yaml
 
-# Build / release artifacts
+# Build / release artifacts & portable runtime
 dist/
+runtime/
+dsh-home/
 
 # Editor & OS
 .DS_Store
