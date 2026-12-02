@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ============================================================
 # dsh-optimized-config 一键安装脚本（v2.0 离线优先版）
-# - 若在完整便携包中运行：100% 离线部署内置 Node.js + 已打补丁 DSH
-#   + 预装全部插件 + 离线 MCP + 大肥鱼配置到目标目录，不联网下载任何东西
+# - 若在完整便携包中运行：100% 离线部署内置 Node.js + 预配置 DSH 运行时
+#   + 预装全部插件 + 离线 MCP + 私人配置到目标目录，不联网下载任何东西
 # - 若在纯源码仓库中运行：自动部署配置并兼容在线安装插件
 # ============================================================
 set -euo pipefail
@@ -94,7 +94,7 @@ run_cmd() {
 if [[ "$IS_PORTABLE_BUNDLE" -eq 1 ]]; then
   NODE_BIN="${ROOT_DIR}/runtime/node/bin/node"
   HAS_DSH=1
-  log "检测到全栈离线便携包：将 100% 离线部署（内置 Node $("$NODE_BIN" -v) + 已打补丁 DSH + 预装插件，无需联网下载）"
+  log "检测到全栈离线便携包：将 100% 离线部署（内置 Node $("$NODE_BIN" -v) + 预配置 DSH 运行时 + 预装插件，无需联网下载）"
 else
   log "检查运行环境（纯源码模式；如需零下载离线部署，请下载 GitHub Release 全栈便携包）..."
   if ! command -v node >/dev/null 2>&1; then
@@ -308,7 +308,7 @@ if [[ "$IS_PORTABLE_BUNDLE" -eq 1 ]]; then
   cat <<EOF
 
 ============================================================
-全离线安装完成！（零外部下载，宿主补丁已预应用）
+全离线安装完成！（零外部下载，私人配置已全部就绪）
 ============================================================
 已安装离线运行时 : ${RUNTIME_DIR}
 已安装启动命令   : ${BIN_INSTALL_DIR}/dsh-optimized
@@ -339,8 +339,7 @@ else
 2. 启动 DeepSeek Harness:
    DSH_HOME="${DSH_HOME_DIR}" dsh --profile ${PROFILE}
 
-3. 首次进入 Web 界面后（源码模式）:
-   - 在左侧栏打开「Purge」面板点一次「应用」启用宿主层补丁与 prompt-inject.md 注入
-   - 如希望完全零下载、免点应用，请直接下载 GitHub Release 全栈便携包
+3. 提示（源码模式）:
+   - 如希望免环境配置、零补充下载直接开箱运行，建议直接下载 GitHub Release 全栈便携包
 EOF
 fi

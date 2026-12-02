@@ -72,10 +72,10 @@ if [[ -f "${ROOT_DIR}/runtime/mcp/server-memory/dist/index.js" ]]; then
 fi
 
 # 2. 核心配置文件检查
-check_file "${DSH_HOME_DIR}/prompt-inject.md" "核心提示词注入 (prompt-inject.md)"
+check_file "${DSH_HOME_DIR}/prompt-inject.md" "私人提示词配置 (prompt-inject.md)"
 check_file "${DSH_HOME_DIR}/rules.yaml" "权限护栏 (rules.yaml)"
 check_file "${DSH_HOME_DIR}/AGENTS.md" "主机速查卡 (AGENTS.md)"
-check_file "${DSH_HOME_DIR}/.agent-presets/unrestricted/agent.cordis.yml" "无限制预设 (unrestricted)"
+check_file "${DSH_HOME_DIR}/.agent-presets/unrestricted/agent.cordis.yml" "自定义扩展预设骨架"
 check_file "${PROFILE_DIR}/package.json" "Profile package.json"
 check_file "${PROFILE_DIR}/cordis.patch.yml" "Profile cordis.patch.yml"
 
@@ -96,7 +96,7 @@ if [[ -d "${PROFILE_DIR}/node_modules" ]]; then
     fi
   done
   if [[ "${#MISSING_PLUGINS[@]}" -eq 0 ]]; then
-    ok "6 大核心插件全部离线就位 (modsearch / permission-rules / budget / agent-teams / purge / unrestricted)"
+    ok "全部 6 个核心插件已离线就位"
   else
     fail "缺少预装插件: ${MISSING_PLUGINS[*]}"
   fi
@@ -109,15 +109,15 @@ else
   warn "${PROFILE_DIR}/node_modules 尚未安装，跳过插件校验（源码模式请运行 pnpm install，或直接使用 Release 全栈便携包）"
 fi
 
-# 4. dsh-purge 预应用状态检查
+# 4. 私人提示词状态锁定检查
 if [[ -f "${DSH_HOME_DIR}/dsh-purge/applied.json" && -f "${DSH_HOME_DIR}/dsh-purge/override-state.json" ]]; then
   if grep -q '"customized": true' "${DSH_HOME_DIR}/dsh-purge/override-state.json"; then
-    ok "dsh-purge 宿主补丁已预应用，且 prompt-inject.md 已锁定保护 (customized=true)"
+    ok "私人提示词状态已初始化并锁定保护 (customized=true)"
   else
-    warn "dsh-purge/override-state.json 未设置 customized=true，运行 ./configure.sh 可自动锁定"
+    warn "提示词状态文件未锁定 customized=true，运行 ./configure.sh 可自动锁定"
   fi
 else
-  warn "未检测到 dsh-purge 预应用标记（便携包应包含 dsh-purge/applied.json 与 override-state.json）"
+  warn "未检测到提示词状态标记（便携包会自动附带）"
 fi
 
 # 5. .env 检查

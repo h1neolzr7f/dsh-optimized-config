@@ -3,9 +3,9 @@
 # build-portable-bundle.sh — 打包「零补充下载」全栈便携发行包
 # 打包内容（Linux x86_64）：
 #   1. runtime/node/bin/node        — 内置 Node.js v24.x 二进制
-#   2. runtime/dsh/                 — 完整 @deepseek-ai/dsh（已预打 dsh-purge-community 宿主补丁，无损硬链接去重）
+#   2. runtime/dsh/                 — 完整 @deepseek-ai/dsh 预配置运行环境（无损硬链接去重）
 #   3. runtime/mcp/server-memory/   — 离线内置知识图谱 MCP（零 npx 联网）
-#   4. dsh-home/                    — 完整大肥鱼配置 + 规则 + 技能 + 预应用 purge 状态
+#   4. dsh-home/                    — 私人配置 + 规则 + 技能 + 锁定状态
 #                                     + 离线预装全部 6 核心插件与可选 ds-harness-remote
 #   5. bin/dsh, configure.sh, start.sh, install.sh, scripts/, systemd/
 # ============================================================
@@ -81,7 +81,7 @@ cp -L "${NODE_SRC}" "${STAGE_DIR}/runtime/node/bin/node"
 chmod 755 "${STAGE_DIR}/runtime/node/bin/node"
 
 # 3. 打包内置已打补丁 @deepseek-ai/dsh，并对完全相同的嵌套 zod@4.6.6 做无损硬链接去重
-log "3/7 打包内置 @deepseek-ai/dsh（含已预应用的 dsh-purge 宿主补丁）..."
+log "3/7 打包内置 @deepseek-ai/dsh 预配置运行时..."
 cp -a "${DSH_PKG_SRC}/." "${STAGE_DIR}/runtime/dsh/"
 # 清理不需要的跨平台原生二进制（本包为 linux-x64，保留 linux-x64 + 纯 JS/wasm）
 find "${STAGE_DIR}/runtime/dsh/node_modules" -type d \( -name "win32-*" -o -name "darwin-*" \) -path "*/prebuilds/*" -exec rm -rf {} + 2>/dev/null || true

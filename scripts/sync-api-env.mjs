@@ -65,6 +65,12 @@ if (baseUrl) {
     /(providers:\s*\n\s*main:[\s\S]*?\n\s*baseURL:\s*).*/,
     `$1${baseUrl}`
   );
+  // 非 CommandCode 网关自动关闭 supportsLongCacheRetention，避免严格校验请求体的第三方中转报 400
+  const allowLongRetention = /commandcode\.ai/i.test(baseUrl);
+  patch = patch.replace(
+    /(providers:\s*\n\s*main:[\s\S]*?\n\s*supportsLongCacheRetention:\s*)(true|false)/,
+    `$1${allowLongRetention ? 'true' : 'false'}`
+  );
 }
 
 if (modelId) {
