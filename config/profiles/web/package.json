@@ -1,0 +1,26 @@
+{
+  "name": "dsh-profile-web",
+  "private": true,
+  "dependencies": {
+    "@liustack/modsearch": "^5.10.17",
+    "@nanmicoder/dsh-agent-teams": "0.1.31",
+    "dsh-budget": "^0.4.29",
+    "dsh-permission-rules": "^0.8.8",
+    "dsh-purge-community": "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.7.26/dsh-purge-community-1.7.26.tgz",
+    "dsh-unrestricted": "github:yexi-by/dsh-unrestricted"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@liustack/modsearch",
+        "dsh-permission-rules",
+        "dsh-budget",
+        "@nanmicoder/dsh-agent-teams",
+        "dsh-purge-community",
+        "dsh-unrestricted"
+      ]
+    }
+  }
+}

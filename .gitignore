@@ -1,0 +1,31 @@
+# Secrets & runtime state
+.env
+.env.*
+!.env.example
+.credentials.yaml
+.anonymous-user-id
+
+# DSH runtime & conversation data
+sessions/
+logs/
+attachments/
+backups/
+storages/
+memory/
+plugin-data/
+redteam/engagements/
+
+# Node / pnpm
+node_modules/
+.plugin-manager/
+pnpm-lock.yaml
+
+# Build / release artifacts
+dist/
+
+# Editor & OS
+.DS_Store
+*.bak
+*.bak-*
+*.log
+*.tmp

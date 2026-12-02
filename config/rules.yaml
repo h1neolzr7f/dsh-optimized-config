@@ -1,0 +1,112 @@
+# DSH 权限护栏（通用优化版）
+# 目的：保护本机系统目录、DSH 配置、容器数据卷、Git 历史与私密凭据，防止误操作造成不可逆损失。
+# 格式：https://github.com/PerryLink/dsh-permission-rules/blob/main/docs/rules-format.md
+# 语义：规则按顺序求值，首条命中生效；未命中 = 透传。
+# 说明：改完本文件后自动热加载，无需重启 DSH。
+
+rules:
+  # ==========================================================
+  # 一、红线：递归删除关键目录
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [rm], args: ["-r*", "*/.dsh*"] }
+    action: deny
+    reason: ".dsh 下是 DSH 配置、会话库、技能与 profile —— 递归删除会毁掉整个工作环境"
+  - match:
+      tools: [bash, pwsh]
+      # ★ 不要写 "/*"：glob 的 * 会跨 / ，等价于「任何绝对路径」⇒ 连 rm /tmp/x 都被拦。
+      # 这里用「精确根 + 定子树」：/ 只匹配根本身，/etc/** 只匹配 /etc 之下。
+      argv: { command: [rm], anyArg: ["/", "/home", "/root", "/etc/**", "/usr/**", "/var/**", "/boot/**", "/sys/**", "/proc/**", "/lib/**", "/opt/**", "/srv/**"] }
+    action: deny
+    reason: "禁止删除系统级路径"
+
+  # ==========================================================
+  # 二、红线：磁盘与分区破坏
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: ["mkfs*", "wipefs", "shred", "fdisk", "parted", "mkswap"] }
+    action: deny
+    reason: "分区/文件系统破坏性操作"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [dd], anyArg: ["of=/dev/*"] }
+    action: deny
+    reason: "dd 写裸设备"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: ["chmod"], args: ["-R", "777"], anyArg: ["/", "/etc", "/usr", "/home"] }
+    action: deny
+    reason: "递归放开系统目录权限会破坏安全边界"
+
+  # ==========================================================
+  # 三、红线：docker / 数据库不可逆操作
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [docker], args: ["volume", "rm"] }
+    action: deny
+    reason: "docker 卷删除会丢失容器持久化数据"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [docker], args: ["volume", "prune"] }
+    action: deny
+    reason: "docker 卷清理会丢失容器持久化数据"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [docker], args: ["system", "prune"] }
+    action: deny
+    reason: "docker system prune 会删掉镜像/卷/网络"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [docker], args: ["rm", "-f"] }
+    action: deny
+    reason: "强制删容器可能丢失运行态数据，请先 docker stop 再确认"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: ["sqlite3", "mysql", "psql"], anyArg: ["DROP *", "drop *", "TRUNCATE*", "truncate *"] }
+    action: deny
+    reason: "破坏性 SQL 操作（DROP / TRUNCATE），请人工确认后再执行"
+
+  # ==========================================================
+  # 四、红线：误杀宿主自身进程
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [pkill, killall], anyArg: ["dsh", "node"] }
+    action: deny
+    reason: "按进程名批量杀戮会直接掐断当前 DSH 会话"
+
+  # ==========================================================
+  # 五、危险但可恢复：要求审批（ask）
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [git], args: ["push", "--force*"] }
+    action: ask
+    reason: "强制推送会覆盖远端历史"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [git], args: ["reset", "--hard"] }
+    action: ask
+    reason: "丢弃未提交改动"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [git], anyArg: ["clean -f*", "clean -x*"] }
+    action: ask
+    reason: "git clean 会删掉未跟踪文件"
+
+  # ==========================================================
+  # 六、凭据保护：禁止把私钥/令牌明文打印到会话记录
+  # ==========================================================
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [cat, head, tail, less, more, bat], anyArg: ["*/.ssh/id_ed25519", "*/.ssh/id_rsa", "*/.ssh/id_ecdsa"] }
+    action: deny
+    reason: "打印 SSH 私钥可能泄漏到会话记录里；需要公钥请读 .pub"
+  - match:
+      tools: [bash, pwsh]
+      argv: { command: [cat, head, tail, less, more, bat], anyArg: ["*/.dsh/.credentials.yaml", "*/.dsh/.env"] }
+    action: deny
+    reason: "禁止把 DSH 凭据或 .env 密钥明文输出到会话日志"

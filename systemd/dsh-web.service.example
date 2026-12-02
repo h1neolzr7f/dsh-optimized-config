@@ -1,0 +1,24 @@
+# 复制到 ~/.config/systemd/user/dsh-web.service
+# 启用：systemctl --user daemon-reload && systemctl --user enable --now dsh-web.service
+[Unit]
+Description=DeepSeek Harness Web Host
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=PATH=%h/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=DSH_TELEMETRY_MODE=OFF
+Environment=DSH_HOME=%h/.dsh
+Environment=NODE_OPTIONS=--max-old-space-size=1024 --dns-result-order=ipv4first
+MemoryHigh=1536M
+MemoryMax=2560M
+OOMScoreAdjust=100
+ExecStart=%h/.local/bin/dsh --profile web --no-open --host 127.0.0.1 --port 3080
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

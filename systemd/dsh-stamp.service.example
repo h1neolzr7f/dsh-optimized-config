@@ -1,0 +1,9 @@
+# 复制到 ~/.config/systemd/user/dsh-stamp.service（同时复制 dsh-stamp.timer）
+# 将 ExecStart 中的路径改成你本机仓库或脚本实际路径
+[Unit]
+Description=Stamp current date into ~/.dsh/AGENTS.md
+
+[Service]
+Type=oneshot
+Environment=DSH_HOME=%h/.dsh
+ExecStart=/bin/bash %h/.local/bin/dsh-stamp-agents
