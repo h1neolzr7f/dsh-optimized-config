@@ -299,7 +299,7 @@ for (const name of visited) {
 console.log(`    离线依赖闭包提取完成: 共 ${visited.size} 个包`);
 NODE
 
-# 预置 dsh-purge 宿主补丁状态（与 runtime/dsh 已打补丁状态及大肥鱼 prompt-inject.md 精确同步）
+# 预置提示词锁定状态（保护私人 prompt-inject.md 不被覆盖）
 PURGE_VER="$("$NODE_SRC" -p "require('${STAGE_DIR}/dsh-home/profiles/web/node_modules/dsh-purge-community/package.json').version")"
 "$NODE_SRC" - "${STAGE_DIR}/dsh-home" "$PURGE_VER" <<'NODE'
 const fs = require('node:fs');
