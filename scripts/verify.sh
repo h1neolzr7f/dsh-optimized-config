@@ -103,8 +103,10 @@ if [[ -d "${PROFILE_DIR}/node_modules" ]]; then
   if [[ -d "${PROFILE_DIR}/node_modules/ds-harness-remote" ]]; then
     ok "可选远程中继插件 (ds-harness-remote) 已离线预装"
   fi
+elif [[ -x "${ROOT_DIR}/runtime/node/bin/node" ]]; then
+  fail "便携包缺少预装插件目录: ${PROFILE_DIR}/node_modules"
 else
-  fail "缺少 ${PROFILE_DIR}/node_modules"
+  warn "${PROFILE_DIR}/node_modules 尚未安装，跳过插件校验（源码模式请运行 pnpm install，或直接使用 Release 全栈便携包）"
 fi
 
 # 4. dsh-purge 预应用状态检查
