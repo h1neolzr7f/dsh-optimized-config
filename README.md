@@ -1,5 +1,6 @@
 # DSH 私人优化配置整包（`dsh-optimized-config`）
 
+[![CI](https://github.com/h1neolzr7f/dsh-optimized-config/actions/workflows/ci.yml/badge.svg)](https://github.com/h1neolzr7f/dsh-optimized-config/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/h1neolzr7f/dsh-optimized-config?label=release)](https://github.com/h1neolzr7f/dsh-optimized-config/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
